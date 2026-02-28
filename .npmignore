@@ -1,0 +1,7 @@
+# Ignore everything not needed in the published package
+demo/
+test/
+postcode_formats.csv
+.git/
+.gitignore
+node_modules/

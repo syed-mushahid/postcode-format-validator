@@ -1,0 +1,48 @@
+{
+  "name": "postcode-format-validator",
+  "version": "1.0.2",
+  "description": "Validate postcodes/postal codes for 171 countries worldwide based on official format definitions",
+  "main": "src/index.js",
+  "module": "src/index.mjs",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./src/index.js",
+      "import": "./src/index.mjs",
+      "types": "./src/index.d.ts"
+    }
+  },
+  "scripts": {
+    "test": "node test/index.test.js"
+  },
+  "keywords": [
+    "postcode",
+    "postal-code",
+    "zipcode",
+    "zip-code",
+    "validation",
+    "format",
+    "country",
+    "postal",
+    "address",
+    "verify"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "bugs": {
+    "url": ""
+  },
+  "homepage": "",
+  "engines": {
+    "node": ">=10"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ]
+}

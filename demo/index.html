@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postcode Validator</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Card ─────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 2.5rem 2rem;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: .25rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: .9rem;
+      margin-bottom: 2rem;
+    }
+
+    /* ── Form ─────────────────────────────────────── */
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: .85rem;
+      margin-bottom: .4rem;
+      color: #374151;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: .7rem .9rem;
+      font-size: 1rem;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      background: #f9fafb;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+    }
+
+    .field { margin-bottom: 1.25rem; }
+
+    button {
+      width: 100%;
+      padding: .8rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: #6366f1;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+
+    button:hover  { background: #4f46e5; }
+    button:active { transform: scale(.98); }
+
+    /* ── Result ────────────────────────────────────── */
+    .result {
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;           /* hidden until validation */
+      animation: fadeIn .3s ease;
+    }
+
+    .result.valid {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 2px solid #6ee7b7;
+    }
+
+    .result.invalid {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+    }
+
+    .result .icon { font-size: 1.3rem; margin-right: .4rem; vertical-align: middle; }
+
+    /* Format hint shown below the postcode input */
+    .format-hint {
+      margin-top: .4rem;
+      font-size: .8rem;
+      color: #9ca3af;
+      min-height: 1.2em;
+    }
+
+    /* ── Footer ────────────────────────────────────── */
+    footer {
+      margin-top: 2rem;
+      font-size: .78rem;
+      color: #9ca3af;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>📮 Postcode Validator</h1>
+    <p class="subtitle">Verify postal codes for 100+ countries &amp; territories</p>
+
+    <div class="field">
+      <label for="country">Country / Region</label>
+      <select id="country">
+        <option value="">— Select a country —</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="postcode">Postcode</label>
+      <input type="text" id="postcode" placeholder="e.g. 10001" autocomplete="off" />
+      <div class="format-hint" id="formatHint"></div>
+    </div>
+
+    <button id="validateBtn">Validate</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <footer>Powered by <strong>postcode-validator</strong></footer>
+
+  <!-- ── Inline library (browser-ready) ──────────── -->
+  <script src="postcode-validator.js"></script>
+
+  <!-- ── App logic ────────────────────────────────── -->
+  <script>
+    const countrySelect  = document.getElementById('country');
+    const postcodeInput  = document.getElementById('postcode');
+    const validateBtn    = document.getElementById('validateBtn');
+    const resultDiv      = document.getElementById('result');
+    const formatHint     = document.getElementById('formatHint');
+
+    // Populate the country dropdown
+    PostcodeValidator.getSupportedCountries().forEach(code => {
+      const name = PostcodeValidator.COUNTRY_NAMES[code] || code;
+      const opt  = document.createElement('option');
+      opt.value       = code;
+      opt.textContent = `${name} (${code})`;
+      countrySelect.appendChild(opt);
+    });
+
+    // Show accepted format(s) when country changes
+    countrySelect.addEventListener('change', () => {
+      const code = countrySelect.value;
+      resultDiv.className = 'result';
+      resultDiv.style.display = 'none';
+
+      if (!code) { formatHint.textContent = ''; return; }
+
+      const formats = PostcodeValidator.getFormats(code);
+      if (formats) {
+        formatHint.textContent = 'Accepted: ' + formats.map(f => f.format).join(', ');
+      } else {
+        formatHint.textContent = '';
+      }
+    });
+
+    // Validate on button click
+    validateBtn.addEventListener('click', validate);
+
+    // Also validate on Enter key
+    postcodeInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') validate();
+    });
+
+    function validate() {
+      const code     = countrySelect.value;
+      const postcode = postcodeInput.value;
+
+      if (!code) {
+        showResult(false, 'Please select a country first.');
+        return;
+      }
+      if (!postcode.trim()) {
+        showResult(false, 'Please enter a postcode.');
+        return;
+      }
+
+      const isValid = PostcodeValidator.validatePostcode(code, postcode);
+      if (isValid) {
+        showResult(true, `<span class="icon">✅</span> Valid postcode for ${PostcodeValidator.COUNTRY_NAMES[code] || code}`);
+      } else {
+        const formats = PostcodeValidator.getFormats(code);
+        const expected = formats ? formats.map(f => f.format).join(', ') : '—';
+        showResult(false, `<span class="icon">❌</span> Invalid postcode. Expected format: ${expected}`);
+      }
+    }
+
+    function showResult(valid, html) {
+      resultDiv.innerHTML   = html;
+      resultDiv.className   = 'result ' + (valid ? 'valid' : 'invalid');
+      resultDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
